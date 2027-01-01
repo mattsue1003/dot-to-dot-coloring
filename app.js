@@ -94,7 +94,7 @@ function answer(p){const o=opt();let b=T(14,22,7,p.name+'：完整圖與解答',
 const sibs=p=>p.kind?S.sel.map(i=>all().find(q=>q.id==i)).filter(q=>q?.kind==p.kind):[p],first=p=>sibs(p)[0]?.id==p.id||sibs(p).length<2;
 function lesson(p){const G=sibs(p).length>1?sibs(p):[p];const kid=/kid|low|high/.test(S.aud);if(kid)p={...p,q:p.q.map(x=>/小時候|車掌|養鴨|以前|想念|您家包/.test(x)?'你想把它塗成什麼顏色？為什麼？':x.replace(/您/g,'你'))};const A=AUD[S.aud],o=opt(),nn=noNum(S.seq),dash=S.seq=='dash',N=dotsOf(p,o).length,M=Math.max(20,+S.mins||40),t=[.15,.1,.3,0,.15].map(k=>Math.max(3,Math.round(M*k)));t[3]=0;t[3]=M-t.reduce((x,y)=>x+y);
  const aid={none:'不提示',first:'前三段虛線',full:'全程虛線描線'}[S.aid];
- return{title:`${p.name}連連看著色畫活動教案`,info:[['對象',A.name],['時間',M+' 分鐘'],['人數',(S.ppl||'')+' 人'],['帶領者',S.lead||'＿＿＿＿'],['難度',dash?'沒有數字，沿虛線描外框':`${G.length>1?G.map(q=>`${q.ver} ${dotsOf(q,o).length}`).join('、'):N} 點，${nn?'沒有數字':SEQ[S.seq][0].replace(/（.*/,'')}，${aid}`],['背景',[...new Set(G.map(q=>BGN[bgOf(q,o)]||'無'))].join('、')]],
+ return{title:`${p.name}連連看著色畫活動教案`,info:[['對象',A.name],['時間',M+' 分鐘'],['人數',(S.ppl||'')+' 人'],['帶領者',S.lead||'＿＿＿＿'],['難度',dash?(G.length>1?'':p.ver?`著色${p.ver}，`:'')+'沒有數字，沿虛線描外框':`${G.length<2&&p.ver?`著色${p.ver}，`:''}${G.length>1?G.map(q=>`${q.ver} ${dotsOf(q,o).length}`).join('、'):N} 點，${nn?'沒有數字':SEQ[S.seq][0].replace(/（.*/,'')}，${aid}`],['背景',[...new Set(G.map(q=>BGN[bgOf(q,o)]||'無'))].join('、')]],
  goals:S.goals.split('\n').filter(x=>x.trim()),
  prep:`學習單每人 1 張（多印 2 張備用）、解答頁 1 張、鉛筆或簽字筆、橡皮擦、彩色筆、色鉛筆或蠟筆 8 色以上。`,
  lead:plain(A.lead),
@@ -134,7 +134,8 @@ function draw(){pages=build();show();const p=all().find(q=>q.id==S.sel.at(-1));c
 function tiles(){const L=all(),th=['全部',...new Set(L.map(p=>p.th))];if(!th.includes(S.th))S.th='全部';$('themes').innerHTML=th.map(t=>`<button data-t="${t}" aria-pressed="${t==S.th}">${t}</button>`).join('');
  const G={};L.filter(p=>S.th=='全部'||p.th==S.th).forEach(p=>(G[p.kind||p.id]??=[]).push(p));
  $('pics').innerHTML=Object.values(G).map(g=>`<div class="kind" role="group" aria-label="${esc(g[0].name)}"><h3>${esc(g[0].name)}</h3><div>${g.map(p=>`<button data-p="${p.id}" aria-pressed="${S.sel.includes(p.id)}" aria-label="${esc(nm(p))}">${p.tn?`<img src="${p.tn}" alt="" width="200" height="200">`:`<svg viewBox="0 0 400 400" aria-hidden="true">${pic(p,'full',{lw:3})}</svg>`}<span>${p.ver||'自己描的'}</span>${noNum(S.seq)?'':`<small>${minDots(p,+S.size)} 點起</small>`}</button>`).join('')}</div></div>`).join('')+(S.custom.length&&(S.th=='全部'||S.th=='自己描的')?'<button id="delc">刪除自己描的圖</button>':'');chosen()}
-const chosen=()=>{const n=S.sel.map(i=>all().find(p=>p.id==i)).filter(Boolean).map(nm);$('cho').textContent=n.length?`已選 ${n.length} 張：${n.join('、')}`:'還沒有選圖案';$('clrs').hidden=!n.length;$('rec').textContent=`${AUD[S.aud].name}建議從${AUD[S.aud].sty=='easy'?'簡易版':'精緻版'}開始，也可以兩種都印，讓參與者自己挑。`};
+const verOf=()=>{const v=new Set(S.sel.map(i=>all().find(p=>p.id==i)?.sty).filter(Boolean));return v.size>1?'both':[...v][0]||''};
+const chosen=()=>{$('ver').value=verOf();$('ver').disabled=!verOf();const n=S.sel.map(i=>all().find(p=>p.id==i)).filter(Boolean).map(nm);$('cho').textContent=n.length?`已選 ${n.length} 張：${n.join('、')}`:'還沒有選圖案';$('clrs').hidden=!n.length;$('rec').textContent=`${AUD[S.aud].name}建議從${AUD[S.aud].sty=='easy'?'簡易版':'精緻版'}開始，也可以兩種都印，讓參與者自己挑。`};
 function form(){fields.forEach(f=>$(f).value=S[f]);checks.forEach(f=>$(f).checked=S[f])}
 $('aud').innerHTML=Object.entries(AUD).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join('');
 $('bg').innerHTML='<option value="auto">自動搭配圖案</option><option value="none">無背景</option>'+[['簡易背景',k=>BGE.includes(k)],['精緻背景',k=>!BGE.includes(k)]].map(([t,f])=>`<optgroup label="${t}">${Object.entries(BGN).filter(([k])=>f(k)).map(([k,a])=>`<option value="${k}">${a}</option>`).join('')}</optgroup>`).join('');
@@ -146,6 +147,7 @@ let del=0;
 $('pics').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='delc'){if(!del){del=1;b.textContent='再按一次確認刪除';return}del=0;S.sel=S.sel.filter(i=>!S.custom.some(c=>c.id==i));S.custom=[];if(!S.sel.length)S.sel=['lantern_fine'];S.th='全部'}
  else{del=0;const i=b.dataset.p;if(S.sel.includes(i))S.sel=S.sel.filter(x=>x!=i);else S.sel.push(i);}
  tiles();pages=build();if(b.dataset.p&&S.sel.includes(b.dataset.p)){const m=nm(all().find(p=>p.id==b.dataset.p)),k=pages.findIndex(p=>p.name.includes('：'+m));if(k>=0)S.page=k}draw()});
+$('ver').addEventListener('input',()=>{const v=$('ver').value,out=[];S.sel.forEach(i=>{const p=all().find(q=>q.id==i);(p?.kind?(v=='both'?['easy','fine']:[v]).map(k=>p.kind+'_'+k):[i]).forEach(x=>out.includes(x)||out.push(x))});S.sel=out;S.page=0;tiles();draw()});
 $('clrs').onclick=()=>{S.sel=[];S.page=0;tiles();draw()};
 $('see').onclick=()=>$('view').scrollIntoView();
 $('prev').onclick=()=>{S.page--;show();save()};$('next').onclick=()=>{S.page++;show();save()};

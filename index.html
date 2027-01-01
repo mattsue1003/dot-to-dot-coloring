@@ -3,7 +3,7 @@
 <title>連連看著色畫教案生成器</title>
 <meta name="claude:search" content="連連看著色畫教案生成器：老師選圖案、服務對象與難度，就能產生有背景場景的 A4 紙本學習單、完整線稿解答、活動教案與觀察紀錄表，並下載成 PDF。20 種圖案各有簡易版和精緻版可挑選。色鉛筆手繪風格的紙張畫面。Dot-to-dot, connect the dots and coloring worksheet generator with lesson plans.">
 <meta property="og:title" content="連連看著色畫教案生成器">
-<meta property="og:description" content="20 種圖案，簡易版和精緻版都有。選好對象，就能下載 A4 學習單與活動教案。">
+<meta property="og:description" content="連完點，再塗上顏色，完成一幅作品。連線和著色的難度都能調整，適合不同年齡的對象。">
 <meta property="og:image" content="https://mattsue1003.github.io/dot-to-dot-coloring/promo/threads.png">
 <meta property="og:url" content="https://mattsue1003.github.io/dot-to-dot-coloring/">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,6 +40,7 @@ label{display:block}label>span{display:block;font-size:16px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #themes{margin-bottom:12px}
 #pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:18px 20px}
+.two h3{font-size:21px;font-weight:400;line-height:1.3;margin:10px 0 0}
 .kind{padding:0}.kind h3{font-size:21px;line-height:1.2;font-weight:400;margin:0 0 4px;text-align:center}
 .kind>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:4px}
 .kind button{padding:0 0 3px;line-height:1.2;font-size:17px}
@@ -62,17 +63,20 @@ dialog{width:min(620px,94vw);padding:14px;color:var(--ink);background-clip:borde
 <main><div>
 <section><h2 style="--c:var(--blue)">對象與難度</h2><div class="two">
 <label class="wide"><span>服務對象（會自動套用建議難度）</span><select id="aud"></select></label>
+<h3 class="wide">連連看難度</h3>
 <label class="wide"><span>點數：<b id="nv"></b></span><input type="range" id="n" min="8" max="70"></label>
 <label class="wide"><span>點旁的數字（也可以選沒有數字）</span><select id="seq"></select></label>
-<label><span>數字大小</span><select id="size"><option value="9">小（約 11pt）</option><option value="12">中（約 15pt）</option><option value="16">大（約 20pt）</option></select></label>
-<label><span>連線提示</span><select id="aid"><option value="none">不提示</option><option value="first">前三段虛線示範</option><option value="full">全部虛線，沿線描</option></select></label>
-<label><span>線條粗細</span><select id="lw"><option value="1.2">一般</option><option value="2.4">加粗</option></select></label>
+<label class="wide"><span>數字大小</span><select id="size"><option value="9">小（約 11pt）</option><option value="12">中（約 15pt）</option><option value="16">大（約 20pt）</option></select></label>
+<label class="wide"><span>連線提示</span><select id="aid"><option value="none">不提示</option><option value="first">前三段虛線示範</option><option value="full">全部虛線，沿線描</option></select></label>
+<h3 class="wide">著色難度</h3>
+<label class="wide"><span>線稿細節（套用到所有已選圖案）</span><select id="ver"><option value="easy">簡易版，色塊大、好上色</option><option value="fine">精緻版，細節多、較有挑戰</option><option value="both">兩種都印</option></select></label>
 <label class="wide"><span>背景場景（都可以著色）</span><select id="bg"></select></label>
 <label class="wide"><span>圖案內部</span><select id="inner"><option value="yes">印出線稿細節</option><option value="no">留白，自己創作</option></select></label>
+<label class="wide"><span>線條粗細</span><select id="lw"><option value="1.2">一般</option><option value="2.4">加粗</option></select></label>
 </div></section>
 <section><h2 style="--c:var(--green)">要印哪些頁面</h2>
 <label class="ck"><input type="checkbox" id="pS">學習單</label>
-<label class="ck"><input type="checkbox" id="p3">同一張圖印三種難度（描線、標準、挑戰）</label>
+<label class="ck"><input type="checkbox" id="p3">同一張圖印三種連連看難度（描線、標準、挑戰）</label>
 <label class="ck"><input type="checkbox" id="pF">完整著色頁（不連線，直接著色）</label>
 <label class="ck"><input type="checkbox" id="pA">完整線稿與連線解答</label>
 <label class="ck"><input type="checkbox" id="pL">活動教案</label>
