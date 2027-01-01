@@ -25,9 +25,32 @@ const PICS=[
 const BGN={grass:'草地',pond_e:'池塘',ocean:'大海',forest_e:'山林',orchard_e:'果園',street:'小鎮街道',kitchen_e:'廚房',festival_e:'元宵夜晚',rain_e:'下雨天',garden:'花園',pond:'荷塘',sea:'海底',forest:'深山森林',orchard:'果樹園',street_f:'老街騎樓',railway:'森林鐵道',kitchen:'老家廚房',festival:'元宵老街',rain:'雨中三合院'};
 const BGE=['grass','pond_e','ocean','forest_e','orchard_e','street','kitchen_e','festival_e','rain_e'];
 const AUTO=Object.fromEntries(Object.entries({rabbit:'grass garden',turtle:'grass garden',duck:'pond_e pond',whale:'ocean sea',melon:'grass orchard',house:'grass garden',bus:'street street_f',cat:'grass garden',lantern:'festival_e festival',fish:'pond_e pond',butterfly:'grass garden',pineapple:'orchard_e orchard',teapot:'kitchen_e kitchen',zongzi:'kitchen_e kitchen',cooker:'kitchen_e kitchen',umbrella:'rain_e rain',lotus:'pond_e pond',magpie:'forest_e forest',bear:'forest_e forest',train:'forest_e railway'}).flatMap(([k,v])=>v.split(' ').map((b,i)=>[k+(i?'_fine':'_easy'),b])));
-const SEQ={num:['1、2、3…',99],down:['倒數到 1',99],even:['雙數 2、4、6…',99],five:['5 的倍數',99],ten:['10 的倍數',99],zh:['注音 ㄅㄆㄇ（最多 37 點）',37],abc:['英文 A B C（最多 26 點）',26]};
+const SEQ={dot:['沒有數字，只有點',99],dash:['沒有數字，只有虛線外框',99],num:['1、2、3…',99],down:['倒數到 1',99],even:['雙數 2、4、6…',99],five:['5 的倍數',99],ten:['10 的倍數',99],zh:['注音 ㄅㄆㄇ（最多 37 點）',37],abc:['英文 A B C（最多 26 點）',26]};
 const ZH='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
 const lab=(t,i,n)=>({num:i+1,down:n-i,even:2*i+2,five:5*i+5,ten:10*i+10,zh:ZH[i],abc:String.fromCharCode(65+i)})[t]+'';
+// 選「沒有數字」時，教案裡提到數字的句子換成右邊的說法
+const NONUM=[
+['依照數字順序完成連線，練習專注與視覺搜尋。','沿著外框完成連線，練習專注與視覺搜尋。'],
+['在提示下依序連線，維持數數與專注的能力。','在提示下沿著外框連線，維持專注與手眼協調。'],
+['能依序辨認並唱數，按照順序連點。（認知）','能觀察外框，找出相鄰的下一個點。（認知）'],
+['能按照數的順序完成連線。','能觀察外框的走向，完成連線。'],
+['能專心完成作品並檢查自己的順序。','能專心完成作品並檢查有沒有漏掉的地方。'],
+['能運用倍數規律完成連線。','能觀察輪廓並推測圖案的形狀。'],
+['在示範或提示下，依序完成連線。','在示範或提示下，沿著外框完成連線。'],
+['作品可稱為「數字畫」','作品可稱為「連線彩繪」'],
+['順序連錯時不糾正，陪著找下一個數字即可。','線條連歪時不糾正，陪著找下一段外框即可。'],
+['請學生先找出數字規律，說明下一個數字怎麼來的。','請學生先觀察外框，說說線條會往哪裡走。'],
+['改印「大」數字，或給描線版；兩人一組，一人找數字、一人畫線。','改印虛線外框；兩人一組，一人用手指帶路、一人畫線。'],
+['工作人員用手指指出下一點','工作人員用手指指出接下來的方向'],
+['老師和孩子一起唸數字，連一點唸一個。','老師先用手指帶孩子沿著外框走一次。'],
+['降低點數或使用描線版，並用色筆圈出十的倍數。','改印虛線外框，並用色筆標出起點。'],
+['改成一般數字順序並放大數字。','改印虛線外框，或放大影印。'],
+['改成雙數或倒數連線，著色時挑戰漸層配色。','改印有數字的雙數或倒數版，著色時挑戰漸層配色。'],
+['請長者擔任報數員，或寫下','請長者幫作品取名字，或寫下'],
+['增加點數，或請孩子','請孩子'],
+['改用 5 的倍數、注音或英文順序','改印有數字的 5 的倍數、注音或英文版'],
+['增加點數，或挑戰','挑戰'],
+];
 const AUD={
 elder:{sty:"fine",name:'社區長者據點',set:{n:32,seq:'num',size:12,aid:'none',lw:1.2,inner:'yes',mins:60,ppl:20},goals:['依照數字順序完成連線，練習專注與視覺搜尋。','運用握筆與著色，練習手部小肌肉與手眼協調。','從圖案聊起生活經驗，增加與同伴的互動。','完成並展示自己的作品，獲得成就感。'],
  lead:'以成人的語氣邀請，作品可稱為「數字畫」，避免讓長者覺得是兒童作業。',easy:'改印「大」數字，或給描線版；兩人一組，一人找數字、一人畫線。',hard:'改成雙數或倒數連線，著色時挑戰漸層配色。',care:['座位光線充足、避免反光，提醒戴上老花眼鏡。','每 15 分鐘轉動手腕、放鬆肩頸一次。']},

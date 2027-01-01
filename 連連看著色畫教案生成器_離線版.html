@@ -61,7 +61,7 @@ dialog{width:min(620px,94vw);padding:14px;color:var(--ink);background-clip:borde
 <section><h2 style="--c:var(--blue)">對象與難度</h2><div class="two">
 <label class="wide"><span>服務對象（會自動套用建議難度）</span><select id="aud"></select></label>
 <label class="wide"><span>點數：<b id="nv"></b></span><input type="range" id="n" min="8" max="70"></label>
-<label><span>連線順序</span><select id="seq"></select></label>
+<label class="wide"><span>點旁的數字（也可以選沒有數字）</span><select id="seq"></select></label>
 <label><span>數字大小</span><select id="size"><option value="9">小（約 11pt）</option><option value="12">中（約 15pt）</option><option value="16">大（約 20pt）</option></select></label>
 <label><span>連線提示</span><select id="aid"><option value="none">不提示</option><option value="first">前三段虛線示範</option><option value="full">全部虛線，沿線描</option></select></label>
 <label><span>線條粗細</span><select id="lw"><option value="1.2">一般</option><option value="2.4">加粗</option></select></label>
@@ -128,9 +128,32 @@ const PICS=[
 const BGN={grass:'草地',pond_e:'池塘',ocean:'大海',forest_e:'山林',orchard_e:'果園',street:'小鎮街道',kitchen_e:'廚房',festival_e:'元宵夜晚',rain_e:'下雨天',garden:'花園',pond:'荷塘',sea:'海底',forest:'深山森林',orchard:'果樹園',street_f:'老街騎樓',railway:'森林鐵道',kitchen:'老家廚房',festival:'元宵老街',rain:'雨中三合院'};
 const BGE=['grass','pond_e','ocean','forest_e','orchard_e','street','kitchen_e','festival_e','rain_e'];
 const AUTO=Object.fromEntries(Object.entries({rabbit:'grass garden',turtle:'grass garden',duck:'pond_e pond',whale:'ocean sea',melon:'grass orchard',house:'grass garden',bus:'street street_f',cat:'grass garden',lantern:'festival_e festival',fish:'pond_e pond',butterfly:'grass garden',pineapple:'orchard_e orchard',teapot:'kitchen_e kitchen',zongzi:'kitchen_e kitchen',cooker:'kitchen_e kitchen',umbrella:'rain_e rain',lotus:'pond_e pond',magpie:'forest_e forest',bear:'forest_e forest',train:'forest_e railway'}).flatMap(([k,v])=>v.split(' ').map((b,i)=>[k+(i?'_fine':'_easy'),b])));
-const SEQ={num:['1、2、3…',99],down:['倒數到 1',99],even:['雙數 2、4、6…',99],five:['5 的倍數',99],ten:['10 的倍數',99],zh:['注音 ㄅㄆㄇ（最多 37 點）',37],abc:['英文 A B C（最多 26 點）',26]};
+const SEQ={dot:['沒有數字，只有點',99],dash:['沒有數字，只有虛線外框',99],num:['1、2、3…',99],down:['倒數到 1',99],even:['雙數 2、4、6…',99],five:['5 的倍數',99],ten:['10 的倍數',99],zh:['注音 ㄅㄆㄇ（最多 37 點）',37],abc:['英文 A B C（最多 26 點）',26]};
 const ZH='ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ';
 const lab=(t,i,n)=>({num:i+1,down:n-i,even:2*i+2,five:5*i+5,ten:10*i+10,zh:ZH[i],abc:String.fromCharCode(65+i)})[t]+'';
+// 選「沒有數字」時，教案裡提到數字的句子換成右邊的說法
+const NONUM=[
+['依照數字順序完成連線，練習專注與視覺搜尋。','沿著外框完成連線，練習專注與視覺搜尋。'],
+['在提示下依序連線，維持數數與專注的能力。','在提示下沿著外框連線，維持專注與手眼協調。'],
+['能依序辨認並唱數，按照順序連點。（認知）','能觀察外框，找出相鄰的下一個點。（認知）'],
+['能按照數的順序完成連線。','能觀察外框的走向，完成連線。'],
+['能專心完成作品並檢查自己的順序。','能專心完成作品並檢查有沒有漏掉的地方。'],
+['能運用倍數規律完成連線。','能觀察輪廓並推測圖案的形狀。'],
+['在示範或提示下，依序完成連線。','在示範或提示下，沿著外框完成連線。'],
+['作品可稱為「數字畫」','作品可稱為「連線彩繪」'],
+['順序連錯時不糾正，陪著找下一個數字即可。','線條連歪時不糾正，陪著找下一段外框即可。'],
+['請學生先找出數字規律，說明下一個數字怎麼來的。','請學生先觀察外框，說說線條會往哪裡走。'],
+['改印「大」數字，或給描線版；兩人一組，一人找數字、一人畫線。','改印虛線外框；兩人一組，一人用手指帶路、一人畫線。'],
+['工作人員用手指指出下一點','工作人員用手指指出接下來的方向'],
+['老師和孩子一起唸數字，連一點唸一個。','老師先用手指帶孩子沿著外框走一次。'],
+['降低點數或使用描線版，並用色筆圈出十的倍數。','改印虛線外框，並用色筆標出起點。'],
+['改成一般數字順序並放大數字。','改印虛線外框，或放大影印。'],
+['改成雙數或倒數連線，著色時挑戰漸層配色。','改印有數字的雙數或倒數版，著色時挑戰漸層配色。'],
+['請長者擔任報數員，或寫下','請長者幫作品取名字，或寫下'],
+['增加點數，或請孩子','請孩子'],
+['改用 5 的倍數、注音或英文順序','改印有數字的 5 的倍數、注音或英文版'],
+['增加點數，或挑戰','挑戰'],
+];
 const AUD={
 elder:{sty:"fine",name:'社區長者據點',set:{n:32,seq:'num',size:12,aid:'none',lw:1.2,inner:'yes',mins:60,ppl:20},goals:['依照數字順序完成連線，練習專注與視覺搜尋。','運用握筆與著色，練習手部小肌肉與手眼協調。','從圖案聊起生活經驗，增加與同伴的互動。','完成並展示自己的作品，獲得成就感。'],
  lead:'以成人的語氣邀請，作品可稱為「數字畫」，避免讓長者覺得是兒童作業。',easy:'改印「大」數字，或給描線版；兩人一組，一人找數字、一人畫線。',hard:'改成雙數或倒數連線，著色時挑戰漸層配色。',care:['座位光線充足、避免反光，提醒戴上老花眼鏡。','每 15 分鐘轉動手腕、放鬆肩頸一次。']},
@@ -159,6 +182,7 @@ const KEY='dot-coloring-v3';
 try{S.custom=JSON.parse(localStorage.getItem('dot-coloring-v2')||'{}').custom||[];Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 if(window.claude?.hot?.data)Object.assign(S,window.claude.hot.data);
 S.sel=S.sel.filter(i=>[...PICS,...S.custom].some(p=>p.id==i));
+const noNum=s=>s=='dot'||s=='dash',plain=t=>noNum(S.seq)?NONUM.reduce((x,[a,b])=>x.replace(a,b),t):t,unplain=t=>NONUM.reduce((x,[a,b])=>x.replace(b,a),t);
 const all=()=>[...PICS,...S.custom],nm=p=>p.lab||p.name;
 
 /* ---- 取點 ---- */
@@ -179,7 +203,8 @@ function dots(d,n,size,cap,TOL=7){const key=[d,n,size,cap,TOL].join('|');if(memo
  while(seg.length<cap){const bad=seg.filter(s=>s.k>=0);if(!bad.length)break;const w=Math.max(...bad.map(s=>s.m));if(seg.length>=n&&w<=TOL)break;
   const s=bad.reduce((p,q)=>w>TOL?(q.m>p.m?q:p):(q.s>p.s?q:p));seg.splice(seg.indexOf(s),1,mk(s.i,s.k),mk(s.k,s.j))}
  return memo[key]=seg.map(s=>a[s.i])}
-const dotsOf=(p,o,b=bgOf(p,o))=>dots(p.o,o.n,o.size/(b?FIT:1),SEQ[o.seq][1],tolOf(p));
+// 沒有數字時點要密一點，才看得出該往哪裡連
+const dotsOf=(p,o,b=bgOf(p,o))=>noNum(o.seq)?dots(p.o,o.hard?o.n:Math.max(o.n,36),8/(b?FIT:1),99,o.hard?7:5):dots(p.o,o.n,o.size/(b?FIT:1),SEQ[o.seq][1],tolOf(p));
 const minDots=(p,size)=>dots(p.o,3,size/(S.bg=='none'?1:FIT),99,tolOf(p)).length;
 
 /* ---- 圖 ---- */
@@ -200,21 +225,22 @@ const FIT=.8; // 有背景時主體縮小，讓四周放得下場景
 const scaled=(P,k)=>P.map(q=>[200+(q[0]-200)*k,204+(q[1]-200)*k]);
 const bgOf=(p,o)=>{const b=o.bg=='auto'?AUTO[p.id]||'garden':o.bg;return BG[b]?b:''};
 // mode: sheet 學習單 / full 完整線稿 / solve 解答。有 inner 的是 Gemini 線稿，沒有的是自己描的圖
-function pic(p,mode,o){const b=mode=='solve'||!o.bg?'':bgOf(p,o),k=b?FIT:1,P0=mode=='full'?null:dotsOf(p,o),P=P0&&(b?scaled(P0,k):P0),d=P?poly(P):p.o,lw=o.lw,id='m'+(++uid),tf=b?`transform="translate(${200-200*k} ${204-200*k}) scale(${k})"`:'';
+function pic(p,mode,o){const b=mode=='solve'||!o.bg?'':bgOf(p,o),k=b?FIT:1,nn=noNum(o.seq),dash=o.seq=='dash',P0=mode=='full'||dash?null:dotsOf(p,o),P=P0&&(b?scaled(P0,k):P0),d=P?poly(P):p.o,lw=o.lw,id='m'+(++uid),tf=b?`transform="translate(${200-200*k} ${204-200*k}) scale(${k})"`:'';
  const im=u=>`<image href="${u}" width="400" height="400"/>`,g=(s,w,c='#222',m='')=>`<path d="${s}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${m}/>`;
  let s='';
  // 背景：主體和數字周圍挖白，避免干擾找點
- if(b)s+=`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect width="400" height="400" fill="#fff"/><g ${tf}><path d="${p.m||p.o}" fill="#000" stroke="#000" stroke-linejoin="round" stroke-width="${P?(o.size*2+12)/k:6}"/></g></mask><g mask="url(#${id})" opacity="${P?.75:1}">${im(BG[b])}</g>`;
+ if(b)s+=`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="400"><rect width="400" height="400" fill="#fff"/><g ${tf}><path d="${p.m||p.o}" fill="#000" stroke="#000" stroke-linejoin="round" stroke-width="${mode=='full'?6:(nn?16:o.size*2+12)/k}"/></g></mask><g mask="url(#${id})" opacity="${mode=='full'?1:.75}">${im(BG[b])}</g>`;
  s+=`<g ${tf}>`;
  if(mode=='full')s+=p.full?im(p.full):g(p.o,3);
  else if(o.inner!='no')s+=p.inner?im(p.inner):'';
  if(!p.full&&(mode=='full'||o.inner!='no'))s+=(p.lines||[]).map(l=>g(l,lw)).join('');
+ if(mode=='sheet'&&dash)s+=g(p.o,Math.max(1.8,lw)/k,'#333',`stroke-dasharray="${7/k} ${7/k}"`);
  s+='</g>';
  if(mode=='solve')s+=g(d,2.4,'#c92a2a');
- if(mode=='sheet'&&o.aid=='full')s+=g(d,lw,'#999','stroke-dasharray="1 6"');
- if(mode=='sheet'&&o.aid=='first')s+=g('M'+P.slice(0,4).map(q=>q.join(' ')).join('L'),lw,'#888','stroke-dasharray="1 6"');
- if(P){const L=labels(P,o.seq,o.size);s+=L.map((l,i)=>`<text x="${l.x.toFixed(1)}" y="${(l.y+o.size*.36).toFixed(1)}" font-size="${o.size}" text-anchor="middle" ${i?'':'font-weight="bold"'} fill="#111" stroke="#fff" stroke-width="4.5" paint-order="stroke">${l.T}</text>`).join('');
-  const r=o.size>14?3.6:2.8;s+=P.map((q,i)=>i?`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}" fill="#111"/>`:star(q[0],q[1],r*2.3)).join('')}
+ if(mode=='sheet'&&P&&o.aid=='full')s+=g(d,lw,'#999','stroke-dasharray="1 6"');
+ if(mode=='sheet'&&P&&o.aid=='first')s+=g('M'+P.slice(0,4).map(q=>q.join(' ')).join('L'),lw,'#888','stroke-dasharray="1 6"');
+ if(P){const L=nn?[]:labels(P,o.seq,o.size);s+=L.map((l,i)=>`<text x="${l.x.toFixed(1)}" y="${(l.y+o.size*.36).toFixed(1)}" font-size="${o.size}" text-anchor="middle" ${i?'':'font-weight="bold"'} fill="#111" stroke="#fff" stroke-width="4.5" paint-order="stroke">${l.T}</text>`).join('');
+  const r=o.size>14||nn?3.6:2.8;s+=P.map((q,i)=>i||nn?`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}" fill="#111"/>`:star(q[0],q[1],r*2.3)).join('')}
  return s}
 const star=(x,y,r)=>`<path fill="#111" d="M${Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,k=i%2?r*.42:r;return(x+k*Math.cos(a)).toFixed(1)+' '+(y+k*Math.sin(a)).toFixed(1)}).join('L')}Z"/>`;
 const place=(s,x,y,w)=>`<g transform="translate(${x} ${y}) scale(${w/400})">${s}</g>`;
@@ -226,10 +252,10 @@ const cw=c=>/[ -~]/.test(c)?.56:1;
 function wrap(s,z,w){const out=[];for(const para of String(s).split('\n')){let l='',n=0;for(const c of para){const k=cw(c)*z;if(n+k>w&&!'，。、；：！？）」…'.includes(c)){let carry='';while(l&&'（「'.includes(l.at(-1))){carry=l.at(-1)+carry;l=l.slice(0,-1)}out.push(l);l=carry;n=[...carry].length*z}l+=c;n+=k}out.push(l)}return out}
 const foot=()=>S.org?T(196,290,3.2,S.org,'text-anchor="end" fill="#555"'):'';
 const opt=()=>({n:+S.n,size:+S.size,seq:S.seq,aid:S.aid,lw:+S.lw,inner:S.inner,bg:S.bg});
-function sheet(p,o,mark){const N=dotsOf(p,o).length,a=lab(o.seq,0,N),z=lab(o.seq,N-1,N);
+function sheet(p,o,mark){const nn=noNum(o.seq),N=nn?0:dotsOf(p,o).length,a=nn?'':lab(o.seq,0,N),z=nn?'':lab(o.seq,N-1,N);
  let b=T(14,22,8,S.title||'連連看・著色畫','font-weight="bold"')+(mark?T(196,14,4,mark,'text-anchor="end"'):'');
  b+=T(14,33,4.6,'姓名：')+T(118,33,4.6,'日期：')+'<path d="M28 34H110M132 34H196" stroke="#111" stroke-width=".3"/>';
- b+=T(14,43.5,4.8,`1. 從星星 ${a} 開始，依序連到 ${z}，最後連回星星。`)+T(14,51,4.8,'2. 連好後，塗上您喜歡的顏色。'.replace('您',/kid|low|high/.test(S.aud)?'你':'您'));
+ b+=T(14,43.5,4.8,o.seq=='dash'?'1. 沿著虛線描出外框，看看是什麼圖案。':nn?`1. ${o.aid=='first'?'從有虛線的地方開始':'選一個點開始'}，沿著外框一點接一點，最後連回起點。`:`1. 從星星 ${a} 開始，依序連到 ${z}，最後連回星星。`)+T(14,51,4.8,`2. ${o.seq=='dash'?'描':'連'}好後，塗上您喜歡的顏色。`.replace('您',/kid|low|high/.test(S.aud)?'你':'您'));
  b+=place(pic(p,'sheet',o),8,56,194);
  b+=T(14,276,5,'我連出來的是：')+'<path d="M50 277.5H110" stroke="#111" stroke-width=".3"/>'+foot();
  return page('學習單：'+nm(p)+(mark?'（'+mark+'）':''),b)}
@@ -240,14 +266,14 @@ function answer(p){const o=opt();let b=T(14,22,7,p.name+'：完整圖與解答',
 // 兒童對象：稱呼改成「你」，需要長輩回憶的提問換成孩子答得出來的
 // 同一種圖案選了兩個版本時，教案合併成一份
 const sibs=p=>p.kind?S.sel.map(i=>all().find(q=>q.id==i)).filter(q=>q?.kind==p.kind):[p],first=p=>sibs(p)[0]?.id==p.id||sibs(p).length<2;
-function lesson(p){const G=sibs(p).length>1?sibs(p):[p];const kid=/kid|low|high/.test(S.aud);if(kid)p={...p,q:p.q.map(x=>/小時候|車掌|養鴨|以前|想念|您家包/.test(x)?'你想把它塗成什麼顏色？為什麼？':x.replace(/您/g,'你'))};const A=AUD[S.aud],o=opt(),N=dotsOf(p,o).length,M=Math.max(20,+S.mins||40),t=[.15,.1,.3,0,.15].map(k=>Math.max(3,Math.round(M*k)));t[3]=0;t[3]=M-t.reduce((x,y)=>x+y);
+function lesson(p){const G=sibs(p).length>1?sibs(p):[p];const kid=/kid|low|high/.test(S.aud);if(kid)p={...p,q:p.q.map(x=>/小時候|車掌|養鴨|以前|想念|您家包/.test(x)?'你想把它塗成什麼顏色？為什麼？':x.replace(/您/g,'你'))};const A=AUD[S.aud],o=opt(),nn=noNum(S.seq),dash=S.seq=='dash',N=dotsOf(p,o).length,M=Math.max(20,+S.mins||40),t=[.15,.1,.3,0,.15].map(k=>Math.max(3,Math.round(M*k)));t[3]=0;t[3]=M-t.reduce((x,y)=>x+y);
  const aid={none:'不提示',first:'前三段虛線',full:'全程虛線描線'}[S.aid];
- return{title:`${p.name}連連看著色畫活動教案`,info:[['對象',A.name],['時間',M+' 分鐘'],['人數',(S.ppl||'')+' 人'],['帶領者',S.lead||'＿＿＿＿'],['難度',`${G.length>1?G.map(q=>`${q.ver} ${dotsOf(q,o).length}`).join('、'):N} 點，${SEQ[S.seq][0].replace(/（.*/,'')}，${aid}`],['背景',[...new Set(G.map(q=>BGN[bgOf(q,o)]||'無'))].join('、')]],
+ return{title:`${p.name}連連看著色畫活動教案`,info:[['對象',A.name],['時間',M+' 分鐘'],['人數',(S.ppl||'')+' 人'],['帶領者',S.lead||'＿＿＿＿'],['難度',dash?'沒有數字，沿虛線描外框':`${G.length>1?G.map(q=>`${q.ver} ${dotsOf(q,o).length}`).join('、'):N} 點，${nn?'沒有數字':SEQ[S.seq][0].replace(/（.*/,'')}，${aid}`],['背景',[...new Set(G.map(q=>BGN[bgOf(q,o)]||'無'))].join('、')]],
  goals:S.goals.split('\n').filter(x=>x.trim()),
  prep:`學習單每人 1 張（多印 2 張備用）、解答頁 1 張、鉛筆或簽字筆、橡皮擦、彩色筆、色鉛筆或蠟筆 8 色以上。`,
- lead:A.lead,
- flow:[['暖身',t[0],p.warm+(p.q[0]?`再問：「${p.q[0]}」`:'')],['說明示範',t[1],'發下學習單，先不說出答案。示範找到星星起點，連前三個點，並提醒最後要連回起點。'],['連連看',t[2],'參與者依序連線，帶領者巡視協助。連到一半時請大家猜猜是什麼圖案，完成後一起揭曉。'],['著色',t[3],'請參與者自選顏色，先塗大區塊再塗小區塊，不必全部塗滿。'+(p.fact?`邊塗邊介紹：${p.fact}`:'')],['分享收拾',t[4],'邀請 3 到 5 位展示作品，說說選色的想法。貼上展示牆後，一起收拾畫具。']],
- q:p.q,adapt:[['需要協助時',A.easy],['想要挑戰時',A.hard]],care:A.care,note:S.note.trim()}}
+ lead:plain(A.lead),
+ flow:[['暖身',t[0],p.warm+(p.q[0]?`再問：「${p.q[0]}」`:'')],['說明示範',t[1],dash?'發下學習單，先不說出答案。示範沿著虛線慢慢描一小段，並提醒描完一圈回到起點。':nn?'發下學習單，先不說出答案。示範選一個點開始，沿著外框找最近的下一個點，連前三個點，並提醒最後要連回起點。':'發下學習單，先不說出答案。示範找到星星起點，連前三個點，並提醒最後要連回起點。'],['連連看',t[2],(dash?'參與者沿著虛線描出外框，':nn?'參與者沿著外框連線，':'參與者依序連線，')+'帶領者巡視協助。連到一半時請大家猜猜是什麼圖案，完成後一起揭曉。'],['著色',t[3],'請參與者自選顏色，先塗大區塊再塗小區塊，不必全部塗滿。'+(p.fact?`邊塗邊介紹：${p.fact}`:'')],['分享收拾',t[4],'邀請 3 到 5 位展示作品，說說選色的想法。貼上展示牆後，一起收拾畫具。']],
+ q:p.q,adapt:[['需要協助時',plain(A.easy)],['想要挑戰時',plain(A.hard)]],care:A.care,note:S.note.trim()}}
 function lessonPages(p){for(const h of[6.6,6.2,5.8,5.35]){const r=lessonFit(p,h);if(r.length==1||h==5.35)return r}}
 function lessonFit(p,H){const L=lesson(p),pg=[];let b='',y=0;const Z=3.8,W=182;
  const flush=()=>{pg.push(b);b='';y=22},need=h=>{if(y+h>286)flush()};
@@ -262,14 +288,14 @@ function lessonFit(p,H){const L=lesson(p),pg=[];let b='',y=0;const Z=3.8,W=182;
  head('難度調整');L.adapt.forEach(([a,s])=>para(a+'：'+s));head('注意事項');L.care.forEach((g,i)=>para(`${i+1}. ${g}`));
  if(L.note){head('補充說明');para(L.note)}pg.push(b);
  return pg.map((x,i)=>page('教案：'+(sibs(p).length>1?p.name:nm(p))+(pg.length>1?`（${i+1}/${pg.length}）`:''),x+foot()))}
-function record(){const n=Math.min(20,Math.max(8,+S.ppl||10)),cols=[['姓名',32],['依序連線',22],['握筆著色',22],['專注參與',22],['互動分享',22],['觀察備註',62]],h=Math.min(13,200/n),y0=62,tot=Math.ceil((+S.ppl||10)/20),out=[];
+function record(){const n=Math.min(20,Math.max(8,+S.ppl||10)),cols=[['姓名',32],[noNum(S.seq)?'連線描繪':'依序連線',22],['握筆著色',22],['專注參與',22],['互動分享',22],['觀察備註',62]],h=Math.min(13,200/n),y0=62,tot=Math.ceil((+S.ppl||10)/20),out=[];
  for(let g=0;g<tot;g++){let b=T(14,22,7.4,'連連看著色畫觀察紀錄表','font-weight="bold"')+T(14,33,4.2,`單位：${S.org||'＿＿＿＿＿＿'}　帶領者：${S.lead||'＿＿＿＿'}　日期：＿＿＿＿＿＿`);
  b+=T(14,42,4,'3 獨立完成　2 口頭或手勢提示　1 需要動手協助　0 今天沒有參與')+T(14,49,4,'分數用來和自己的上一次比較，不做為參與者之間的排名。');
  let x=14;cols.forEach(([c,w])=>{b+=T(x+w/2,y0-2.2,4.1,c,'text-anchor="middle" font-weight="bold"');x+=w});
  let d='';for(let i=0;i<=n;i++)d+=`M14 ${y0+i*h}H196`;x=14;[0,...cols.map(c=>c[1])].forEach(w=>{x+=w;d+=`M${x} ${y0-8}V${y0+n*h}`});
  b+=`<path d="${d}M14 ${y0-8}H196" stroke="#111" stroke-width=".3" fill="none"/>`+T(14,274,4.2,'下次調整：')+'<path d="M36 275H196" stroke="#111" stroke-width=".3"/>'+foot();out.push(page('觀察紀錄表'+(tot>1?`（${g+1}/${tot}）`:''),b))}return out}
 function build(){const out=[],o=opt(),ps=S.sel.map(i=>all().find(p=>p.id==i)).filter(Boolean);
- for(const p of ps){if(S.pS){if(S.p3){const big=Math.min(16,Math.max(12,o.size+(o.size<12?3:4)));out.push(sheet(p,{...o,n:Math.max(8,Math.round(o.n*.6)),size:big,aid:'full',lw:2.4},'A 描線'),sheet(p,o,'B 標準'),sheet(p,{...o,n:Math.round(o.n*1.6),size:9,aid:'none'},'C 挑戰'))}else out.push(sheet(p,o))}
+ for(const p of ps){if(S.pS){if(S.p3&&noNum(o.seq))out.push(sheet(p,{...o,seq:'dash',lw:2.4},'A 描線'),sheet(p,{...o,seq:'dot'},'B 標準'),sheet(p,{...o,seq:'dot',n:12,hard:1,aid:'none',inner:'no'},'C 挑戰'));else if(S.p3){const big=Math.min(16,Math.max(12,o.size+(o.size<12?3:4)));out.push(sheet(p,{...o,n:Math.max(8,Math.round(o.n*.6)),size:big,aid:'full',lw:2.4},'A 描線'),sheet(p,o,'B 標準'),sheet(p,{...o,n:Math.round(o.n*1.6),size:9,aid:'none'},'C 挑戰'))}else out.push(sheet(p,o))}
   if(S.pF)out.push(colorPage(p));
   if(S.pA)out.push(answer(p));if(S.pL&&first(p))out.push(...lessonPages(p))}
  if(S.pR&&ps.length)out.push(...record());return out}
@@ -278,16 +304,16 @@ function build(){const out=[],o=opt(),ps=S.sel.map(i=>all().find(p=>p.id==i)).fi
 let pages=[];const say=t=>$('msg').textContent=t;
 function show(){S.page=Math.max(0,Math.min(S.page,pages.length-1));const p=pages[S.page];$('paper').innerHTML=p?p.svg:'';$('pn').textContent=p?`${p.name}　${S.page+1} / ${pages.length}`:'請選擇圖案與頁面';$('prev').disabled=S.page<1;$('next').disabled=S.page>=pages.length-1;$('pdf').disabled=$('prt').disabled=!pages.length}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
-function draw(){pages=build();show();const p=all().find(q=>q.id==S.sel.at(-1));const N=p?dotsOf(p,opt()).length:0;$('nv').textContent=S.n+' 點'+(p&&N!=S.n?`（${nm(p)}實際 ${N} 點，${N>S.n?'自動補點以保持外形':'再多會太擠或超過順序上限'}）`:'');save()}
+function draw(){pages=build();show();const p=all().find(q=>q.id==S.sel.at(-1));const nn=noNum(S.seq),dash=S.seq=='dash';$('size').disabled=nn;$('aid').disabled=$('n').disabled=dash;const N=p?dotsOf(p,opt()).length:0;$('nv').textContent=dash?'只印虛線，不印點':nn&&p?`${N} 點（沒有數字時，至少約 36 點才好辨認）`:S.n+' 點'+(p&&N!=S.n?`（${nm(p)}實際 ${N} 點，${N>S.n?'自動補點以保持外形':'再多會太擠或超過順序上限'}）`:'');save()}
 function tiles(){const L=all(),th=['全部',...new Set(L.map(p=>p.th))];if(!th.includes(S.th))S.th='全部';$('themes').innerHTML=th.map(t=>`<button data-t="${t}" aria-pressed="${t==S.th}">${t}</button>`).join('');
  const G={};L.filter(p=>S.th=='全部'||p.th==S.th).forEach(p=>(G[p.kind||p.id]??=[]).push(p));
- $('pics').innerHTML=Object.values(G).map(g=>`<div class="kind" role="group" aria-label="${esc(g[0].name)}"><h3>${esc(g[0].name)}</h3><div>${g.map(p=>`<button data-p="${p.id}" aria-pressed="${S.sel.includes(p.id)}" aria-label="${esc(nm(p))}">${p.tn?`<img src="${p.tn}" alt="" width="200" height="200">`:`<svg viewBox="0 0 400 400" aria-hidden="true">${pic(p,'full',{lw:3})}</svg>`}<span>${p.ver||'自己描的'}</span><small>${minDots(p,+S.size)} 點起</small></button>`).join('')}</div></div>`).join('')+(S.custom.length&&(S.th=='全部'||S.th=='自己描的')?'<button id="delc">刪除自己描的圖</button>':'');chosen()}
+ $('pics').innerHTML=Object.values(G).map(g=>`<div class="kind" role="group" aria-label="${esc(g[0].name)}"><h3>${esc(g[0].name)}</h3><div>${g.map(p=>`<button data-p="${p.id}" aria-pressed="${S.sel.includes(p.id)}" aria-label="${esc(nm(p))}">${p.tn?`<img src="${p.tn}" alt="" width="200" height="200">`:`<svg viewBox="0 0 400 400" aria-hidden="true">${pic(p,'full',{lw:3})}</svg>`}<span>${p.ver||'自己描的'}</span>${noNum(S.seq)?'':`<small>${minDots(p,+S.size)} 點起</small>`}</button>`).join('')}</div></div>`).join('')+(S.custom.length&&(S.th=='全部'||S.th=='自己描的')?'<button id="delc">刪除自己描的圖</button>':'');chosen()}
 const chosen=()=>{const n=S.sel.map(i=>all().find(p=>p.id==i)).filter(Boolean).map(nm);$('cho').textContent=n.length?`已選 ${n.length} 張：${n.join('、')}`:'還沒有選圖案';$('clrs').hidden=!n.length;$('rec').textContent=`${AUD[S.aud].name}建議從${AUD[S.aud].sty=='easy'?'簡易版':'精緻版'}開始，也可以兩種都印，讓參與者自己挑。`};
 function form(){fields.forEach(f=>$(f).value=S[f]);checks.forEach(f=>$(f).checked=S[f])}
 $('aud').innerHTML=Object.entries(AUD).map(([k,a])=>`<option value="${k}">${a.name}</option>`).join('');
 $('bg').innerHTML='<option value="auto">自動搭配圖案</option><option value="none">無背景</option>'+[['簡易背景',k=>BGE.includes(k)],['精緻背景',k=>!BGE.includes(k)]].map(([t,f])=>`<optgroup label="${t}">${Object.entries(BGN).filter(([k])=>f(k)).map(([k,a])=>`<option value="${k}">${a}</option>`).join('')}</optgroup>`).join('');
-$('seq').innerHTML=Object.entries(SEQ).map(([k,a])=>`<option value="${k}">${a[0]}</option>`).join('');
-fields.forEach(f=>$(f).addEventListener('input',()=>{if(f=='aud'){Object.assign(S,preset($('aud').value));form();tiles()}else{S[f]=$(f).value;if(f=='size'||f=='bg')tiles()}draw()}));
+$('seq').innerHTML=[['有數字或符號',k=>!noNum(k)],['沒有數字',noNum]].map(([t,f])=>`<optgroup label="${t}">${Object.entries(SEQ).filter(([k])=>f(k)).map(([k,a])=>`<option value="${k}">${a[0]}</option>`).join('')}</optgroup>`).join('');
+fields.forEach(f=>$(f).addEventListener('input',()=>{if(f=='aud'){const q=S.seq;Object.assign(S,preset($('aud').value));if(noNum(q)){S.seq=q;S.goals=plain(S.goals)}form();tiles()}else{S[f]=$(f).value;if(f=='seq'){S.goals=plain(unplain(S.goals));form()}if(f=='size'||f=='bg'||f=='seq')tiles()}draw()}));
 checks.forEach(f=>$(f).addEventListener('change',()=>{S[f]=$(f).checked;if(f=='p3'&&S.p3)S.pS=$('pS').checked=true;draw()}));
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.th=b.dataset.t;tiles();save()}});
 let del=0;
