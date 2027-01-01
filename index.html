@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>連連看著色畫教案生成器</title>
+<meta name="claude:search" content="連連看著色畫教案生成器：老師選圖案、服務對象與難度，就能產生有背景場景的 A4 紙本學習單、完整線稿解答、活動教案與觀察紀錄表，並下載成 PDF。20 種圖案各有簡易版和精緻版可挑選。色鉛筆手繪風格的紙張畫面。Dot-to-dot, connect the dots and coloring worksheet generator with lesson plans.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Iansui&display=swap">
+<link rel="stylesheet" href="ui.css">
+<style>
+:root{color-scheme:light;--ink:#33302b;--dim:#655f56;--hot:#b8322a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#faf7f0 var(--paper);color:var(--ink);font:18px/1.5 Iansui,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;overflow-x:clip}
+header,main,.pick{max-width:1240px;margin:auto;padding-inline:16px}
+header{padding-top:26px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(30px,4.8vw,50px);line-height:1.2;margin:0;font-weight:400;text-wrap:balance}
+#art{height:clamp(104px,17vw,212px);margin-top:4px;background:var(--banner) center bottom/cover no-repeat}
+h2{font-size:25px;line-height:1.25;margin:0 0 12px;font-weight:400;width:fit-content;padding:7px 26px 7px 14px;margin-left:-8px;background:var(--c) center/100% 100% no-repeat}
+main{display:grid;gap:22px;align-items:start;padding-bottom:40px}
+@media(min-width:680px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}.view{position:sticky;top:10px}}
+section,#paper,button,select,input[type=text],input[type=number],textarea,dialog{border:9px solid transparent;border-image:var(--line) 28/9px stretch;background:#fffefa;background-clip:padding-box}
+section{padding:14px 12px;margin-bottom:18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;padding:0 9px;cursor:pointer}
+button:hover:not(:disabled){background-color:#fdf1cf}
+button.go{background:#fffefa var(--yellow) center/106% 118% no-repeat;background-clip:padding-box;padding-inline:20px}
+button.go:hover:not(:disabled){background-color:#ffe59a}
+button[aria-pressed=true]{border-image-source:var(--linehot);background:#fffefa var(--yellow) center/112% 112% no-repeat;background-clip:padding-box}.kind button[aria-pressed=true]{background-position:center bottom;background-size:104% 62px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #1f5fbf;outline-offset:1px}
+select,input[type=text],input[type=number],textarea{width:100%;min-height:50px;padding:0 6px}
+textarea{min-height:140px;resize:vertical}
+label{display:block}label>span{display:block;font-size:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#themes{margin-bottom:12px}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(208px,1fr));gap:18px 20px}
+.kind{padding:0}.kind h3{font-size:21px;line-height:1.2;font-weight:400;margin:0 0 4px;text-align:center}
+.kind>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:4px}
+.kind button{padding:0 0 3px;line-height:1.2;font-size:17px}
+.kind img,.kind svg{display:block;width:100%;height:auto;aspect-ratio:1;mix-blend-mode:multiply}
+.kind span,.kind small{display:block}.kind small{font-size:14px;color:var(--dim)}.kind button[aria-pressed=true] small{color:var(--ink)}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:22px;height:22px;accent-color:var(--hot);flex:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot)}
+.view{display:grid;gap:8px}#paper{background-color:#fff}#paper svg{display:block;width:100%;height:auto}
+.bar{justify-content:space-between}#pn{flex:1;text-align:center}
+p{margin:10px 0}.hint{font-size:16px;color:var(--dim)}#cho{font-size:18px;margin:14px 0 6px}#msg:empty{display:none}
+dialog{width:min(620px,94vw);padding:14px;color:var(--ink);background-clip:border-box}dialog::backdrop{background:rgba(40,34,26,.6)}
+#pad{display:block;width:100%;max-width:460px;margin:10px auto;background:#fff;border:2px solid var(--ink);touch-action:none;cursor:crosshair}
+#print{display:none}
+@media print{@page{size:A4;margin:0}body{background:#fff}header,main,.pick,dialog{display:none!important}#print{display:block}#print svg{display:block;width:210mm;height:296mm;break-after:page}#print svg:last-child{break-after:auto}}
+</style></head><body>
+<header><div class="top"><h1>連連看著色畫教案生成器</h1><div class="row"><button id="copy">複製教案文字</button><button id="prt" hidden>直接列印</button><button id="pdf" class="go">下載 PDF</button></div></div><div id="art" role="img" aria-label="色鉛筆畫的燈籠、錦鯉、台灣黑熊、兔子、鳳梨、油紙傘、小火車和荷花"></div></header>
+<div class="pick"><section><h2 style="--c:var(--yellow)">挑圖案，每種都有兩個版本</h2><div id="themes" class="row"></div><div id="pics"></div>
+<p id="cho" role="status"></p><div class="row"><button id="see">看預覽</button><button id="clrs">清除選取</button><button id="trace">上傳照片或手繪，自己描圖</button></div>
+<p class="hint"><span id="rec"></span>「點起」是在目前的數字大小下，保持外形所需的最少點數，數字越小越容易。</p></section></div>
+<main><div>
+<section><h2 style="--c:var(--blue)">對象與難度</h2><div class="two">
+<label class="wide"><span>服務對象（會自動套用建議難度）</span><select id="aud"></select></label>
+<label class="wide"><span>點數：<b id="nv"></b></span><input type="range" id="n" min="8" max="70"></label>
+<label><span>連線順序</span><select id="seq"></select></label>
+<label><span>數字大小</span><select id="size"><option value="9">小（約 11pt）</option><option value="12">中（約 15pt）</option><option value="16">大（約 20pt）</option></select></label>
+<label><span>連線提示</span><select id="aid"><option value="none">不提示</option><option value="first">前三段虛線示範</option><option value="full">全部虛線，沿線描</option></select></label>
+<label><span>線條粗細</span><select id="lw"><option value="1.2">一般</option><option value="2.4">加粗</option></select></label>
+<label class="wide"><span>背景場景（都可以著色）</span><select id="bg"></select></label>
+<label class="wide"><span>圖案內部</span><select id="inner"><option value="yes">印出線稿細節</option><option value="no">留白，自己創作</option></select></label>
+</div></section>
+<section><h2 style="--c:var(--green)">要印哪些頁面</h2>
+<label class="ck"><input type="checkbox" id="pS">學習單</label>
+<label class="ck"><input type="checkbox" id="p3">同一張圖印三種難度（描線、標準、挑戰）</label>
+<label class="ck"><input type="checkbox" id="pF">完整著色頁（不連線，直接著色）</label>
+<label class="ck"><input type="checkbox" id="pA">完整線稿與連線解答</label>
+<label class="ck"><input type="checkbox" id="pL">活動教案</label>
+<label class="ck"><input type="checkbox" id="pR">觀察紀錄表</label></section>
+<section><h2 style="--c:var(--orange)">教案資料</h2><div class="two">
+<label class="wide"><span>學習單標題</span><input type="text" id="title" maxlength="20"></label>
+<label><span>單位名稱</span><input type="text" id="org" maxlength="24"></label>
+<label><span>帶領者</span><input type="text" id="lead" maxlength="16"></label>
+<label><span>活動時間（分鐘）</span><input type="number" id="mins" min="20" max="120" step="5"></label>
+<label><span>人數</span><input type="number" id="ppl" min="1" max="60"></label>
+<label class="wide"><span>活動目標（每行一項，可修改）</span><textarea id="goals"></textarea></label>
+<label class="wide"><span>補充說明（會印在教案最後）</span><textarea id="note" style="min-height:70px"></textarea></label>
+</div></section></div>
+<div class="view" id="view"><div class="row bar"><button id="prev" aria-label="上一頁">上一頁</button><span id="pn" aria-live="polite"></span><button id="next" aria-label="下一頁">下一頁</button></div><div id="msg" role="status"></div><div id="paper"></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt" style="--c:var(--purple)">自己描圖</h2>
+<p class="hint">照片只在這台裝置上處理，不會上傳。先沿外框依序點 8 個以上的點，再切換到「畫內部線條」按住拖曳。</p>
+<label><span>底圖（可不放）</span><input type="file" id="file" accept="image/*"></label>
+<svg id="pad" viewBox="0 0 400 400" role="img" aria-label="描圖區"></svg>
+<div class="row"><button id="mO" aria-pressed="true">點外框</button><button id="mI" aria-pressed="false">畫內部線條</button><button id="undo">復原</button><button id="clr">清除</button></div>
+<p><label><span>圖案名稱</span><input type="text" id="cn" maxlength="10" placeholder="例如：我家的狗"></label></p>
+<p id="dm" class="hint" role="status"></p>
+<div class="row"><button id="ok" class="go">加入圖案</button><button id="no">取消</button></div></dialog>
+<div id="print"></div>
+<script src="images.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body></html>
